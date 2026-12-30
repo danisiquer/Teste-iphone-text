@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aos meses mais felizes</title>
+  <style>
+    :root {
+      --bg-dark: #120d11;
+      --text-main: #f6eef2;
+      --text-soft: #d9c7d0;
+      --accent: #ff7aa2;
+      --accent-glow: rgba(255, 122, 162, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Georgia", "Times New Roman", serif;
+      line-height: 1.85;
+      overflow-x: hidden;
+    }
+
+    /* Slideshow de fundo com fade in / fade out */
+    .bg-slideshow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 2.2s ease-in-out, transform 9s ease-in-out;
+      filter: none;
+    }
+
+    .bg-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at top, rgba(255, 122, 162, 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(14, 9, 13, 0.45) 0%, rgba(14, 9, 13, 0.65) 100%);
+    }
+
+    /* Conteúdo principal sem caixa/fundo atrás do texto */
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 56px 24px 120px;
+    }
+
+    .card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 12px 4px;
+      box-shadow: none;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.8);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #ffd6e3;
+      margin-bottom: 36px;
+    }
+
+    p {
+      margin-bottom: 22px;
+      font-size: clamp(1.04rem, 1.8vw, 1.16rem);
+      color: var(--text-main);
+    }
+
+    /* Botões clicáveis inline nas palavras/frases */
+    .media-trigger {
+      display: inline;
+      background: rgba(255, 122, 162, 0.16);
+      color: #ffe3ec;
+      border: 1px solid rgba(255, 166, 194, 0.45);
+      border-radius: 999px;
+      padding: 1px 10px 2px;
+      font-family: inherit;
+      font-size: 0.96em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+
+    .media-trigger:hover,
+    .media-trigger:focus-visible {
+      background: rgba(255, 122, 162, 0.34);
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px var(--accent-glow);
+      outline: none;
+    }
+
+    /* Easter eggs discretos nos cantos (separados: mídia e frases) */
+    .easter-corner-media {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .easter-corner-phrases {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .easter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      background: rgba(18, 12, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 8px;
+      border-radius: 14px;
+      opacity: 0.48;
+      transition: opacity 0.25s ease;
+    }
+
+    .easter-group:hover {
+      opacity: 1;
+    }
+
+    .easter-label {
+      width: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      text-align: right;
+      padding-right: 2px;
+    }
+
+    .egg-btn {
+      background: transparent;
+      color: #f3dbe4;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .egg-btn:hover {
+      background: rgba(255, 122, 162, 0.25);
+      border-color: rgba(255, 155, 186, 0.6);
+    }
+
+    /* Modal de visualização */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 5, 8, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      position: relative;
+      max-width: 720px;
+      width: 100%;
+      background: #1b1219;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+      text-align: center;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      color: #ffd6e3;
+      margin-bottom: 14px;
+      padding-right: 36px;
+    }
+
+    .modal-media-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0e090c;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-media-wrap iframe,
+    .modal-media-wrap img {
+      width: 100%;
+      max-height: 70vh;
+      border: 0;
+      display: block;
+    }
+
+    .modal-media-wrap iframe {
+      height: 440px;
+    }
+
+    .modal-phrase {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      color: #ffb8cf;
+      padding: 48px 20px;
+      font-style: italic;
+    }
+
+    .modal-ext-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: #ff9dbc;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+
+    .modal-ext-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 8px 2px;
+      }
+      .easter-corner-media,
+      .easter-corner-phrases {
+        position: static;
+        justify-content: center;
+        margin-top: 10px;
+      }
+      .easter-corner-media .easter-group,
+      .easter-corner-phrases .easter-group {
+        justify-content: center;
+        width: 100%;
+      }
+      .easter-label {
+        text-align: center;
+      }
+      .page-wrap {
+        padding-bottom: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Slideshow de fundo -->
+  <div class="bg-slideshow" aria-hidden="true">
+    <img class="bg-slide active" data-drive-id="1pzQKN4oAtL9ZNHvQtifNDQKKYw5jqrLh" alt="" />
+    <img class="bg-slide" data-drive-id="1KtWyi2OI8aZyfR9-G-iLPaDNlY-YF_rb" alt="" />
+    <img class="bg-slide" data-drive-id="13a1R7l0PMpxS6jxFv9Zdc9M8Ul0tIGiG" alt="" />
+    <img class="bg-slide" data-drive-id="1nPs7A1fyk8ngciIbJ8xJcZstVGG9jf_G" alt="" />
+  </div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Texto principal -->
+  <main class="page-wrap">
+    <article class="card">
+      <h1>Aos meses mais felizes</h1>
+
+      <p>
+        Tem uma coisa que eu faço que talvez nunca tenha percebido... Às vezes, no meio de um dia corrido paro por alguns segundos só para lembrar do seu
+        <button type="button" class="media-trigger" data-drive-id="1etnBJiBZBrJUldhJKpvcN4Xd5JbNHw1l" data-title="Seu sorriso">sorriso</button>
+      </p>
+
+      <p>
+        Penso nas nossas conversas, nos seus abraços e naquele jeitinho especial que você tem de me fazer feliz
+      </p>
+
+      <p>
+        E, sem perceber, começo a
+        <button type="button" class="media-trigger" data-drive-id="1Rjzyv1qDtMgflJT5T7H7X6_y7nUb2Tsn" data-title="Sorrir">sorrir</button>
+        também, e é aquele sorriso bobo q a gente da sem perceber
+      </p>
+
+      <p>
+        Você talvez não imagine quantas vezes aparece nos meus pensamentos, mesmo quando estamos longe um do outro, principalmente quando estamos longe um do outro, meu corpo clama pelo seu toque, por aquela sensação boa q seu carinho traz, pelo sentimento de tranquilidade q vem quando seu corpo toca o meu.
+      </p>
+
+      <p>
+        Mas existe algo que eu queria muito que soubesse Não importa quantas coisas aconteçam durante o meu dia, sempre existe um momento em que meu coração deixa tudo de lado só para sentir saudade de você, é aquela saudade q não tem como lidar de forma fácil, é aquela q da um aperto aqui dentro, aquela sensação de q falta algo muito importante q não esta ao alcance no momento.
+      </p>
+
+      <p>
+        As vezes no meio do dia eu paro e penso, como pode sentir tanta falta de alguém assim?
+      </p>
+
+      <p>
+        Não é algo q esteja acostumado a sentir, q saiba lidar, principalmente por ser uma pessoa antissocial, por não ligar para os outros, fica pior pq essa saudade so cresce, e os dias passam devagar quanto mais o momento de nos vermos novamente se aproxima.
+      </p>
+
+      <p>
+        E vc tem razão, vc não é uma pessoa fácil de lidar, e eu ainda estou aprendendo a lidar com tudo, tenho vontade de aprender cada dia mais a lidar com os momentos difíceis, com os momentos de medos e de inseguranças, mas no final o q importa é conseguir deixar algo pesado mais leve, algo ruim mais tranquilo, fazer vc abrir esse sorriso q tanto gosto em um dia q vc esteja mais pra baixo, em um dia q vc não esteja se sentindo bem. esse
+        <button type="button" class="media-trigger" data-drive-id="17wquU3brbHPqC0n41kCHTbdEMMr-DC-M" data-title="Sorriso tão resplandecente q deixou meu coração alegre 🎶">sorriso tão resplandecente q deixou meu coração alegre 🎶</button>,
+        <button type="button" class="media-trigger" data-drive-id="1GNTy86xxtrRNtRKtH0eZTLX7z_hNjlUn" data-title="And when you smile, the whole world stops and stays for a while 🎵">And when you smile, the whole world stops and stays for a while 🎵</button>
+      </p>
+
+      <p>
+        Também não quero algo perfeito, costumo dizer q o perfeito é sem graça, não tem emoção, e com vc eu quero os defeitos também, os dias dificeis, e aprender a cuidar de vc do jeito q vc merece ser cuidada, sim as marcas e traumas q vc tem dificultam isso, sim, mas tambem fazem de vc quem vc é hj, e aprender a lidar com elas tambem é algo q estou me adaptando q estou aprendendo a dar a volta por elas, e principalmente resleitas os limites q elas impoem e as dificuldades q elas trazem. Não sou a pessoa mais facil de lidad tambem, sempre penso de mais, e na maioria das vezes penso no pior, to fazendo diferente com vc, ao invez de guardar tudo pra mim, eu te falo e vc sempre me traz de volta, mesmo quando estou mais perdido dentro da minha cabeça.
+      </p>
+
+      <p>
+        Eu sempre vou ter medo de perder vc, sempre vou ter medo de fazer algo q te machuque, sempre vou ter medo da escolha errada acabar afetando vc junto, e não vou mentir, o medo de me machucar também ta aqui, mas como já disse varias vezes, vc vale todo o risco, o risco de todas essas coisas não se comparam a alegria q é ter vc ao meu lado, e não me leve a mal, mas escolher vc não foi fácil, tinham tantas coisas no caminho, tantas coisas pra dar errado, tantas coisas q podiam e podem sair do controle, mas ai veio e se der certo, como vai ser? E se passar por todos esses medos e obstáculos der certo, como vai ser? E ate agr! Tem sido a melhor decisão q tomei durante todo o ano, e dos últimos anos também, faria tudo igual se pudesse voltar, pq no fim escolher vc mudou tudo, e mudou pra melhor, fiz um baguncinha de leve na sua vida? Fiz, mas faria dnv pra ter vc ao meu lado, eu escolheria e escolho vc todos os dias.
+      </p>
+
+      <p>
+        Pq gih por vc vale a pena correr todos os riscos, vale a pena tentar, vale a pena correr atras e principalmente vale a pena
+        <button type="button" class="media-trigger" data-drive-id="1YtlhwzISDcydyZipfN3LsOsO50mHrnSU" data-title="Te amar">te amar</button>.
+      </p>
+
+      <p>
+        Tu preencheu um espaço q eu nem sabia mais q existia, vc meu amor apesar de ser pequena, ocupa um espaço gigante no meu coração
+        <button type="button" class="media-trigger" data-drive-id="163INBbW72VzqF8aIlcE-UE6FCM1JEuBh" data-title="Coração ❤️">❤️</button>
+      </p>
+
+      <p>
+        Aos nosso 3 meses juntos, 3 meses de muitos sorrisos e alegrias e de muito amor e cuidado envolvido, q venham outros meses e q eles se transformem e anos.
+      </p>
+
+      <p>
+        Não quero nada perfeitos, quero as partes boas e as ruins também, vou estar lá do seu lado seja pra cuidar de vc nos momentos ruins ou pra celebrar no momentos bons
+      </p>
+
+      <p>
+        <button type="button" class="media-trigger" data-drive-id="1ckV3WAynaP9TDO9qZNnr9pnjzuKf0Gb0" data-title="Te amo minha pequena">Te amo minha pequena</button>
+        <br />
+        <button type="button" class="media-trigger" data-drive-id="1YtlhwzISDcydyZipfN3LsOsO50mHrnSU" data-title="Te amo minha princesa">Te amo minha princesa</button>
+      </p>
+    </article>
+  </main>
+
+  <!-- Easter eggs discretos nos cantos (separados: mídia à esquerda, frases à direita) -->
+  <aside class="easter-corner-media" aria-label="Easter eggs de mídia">
+    <div class="easter-group">
+      <span class="easter-label">Mídia</span>
+      <button type="button" class="egg-btn" data-drive-id="1D-aF3SNHnKfqQHTedtmODsQsZEQwQ5_S" data-title="Easter egg 1">1</button>
+      <button type="button" class="egg-btn" data-drive-id="1Dnp8UNzTdrBroYysntkBPZYGxB4Mmaf-" data-title="Easter egg 2">2</button>
+      <button type="button" class="egg-btn" data-drive-id="1S9X2OJDL77E4bv5ByoVHtq31hX4utCjU" data-title="Easter egg 3">3</button>
+      <button type="button" class="egg-btn" data-drive-id="17tdpzFsxi60JCpqBPCKXyZzxQ1zjiMV1" data-title="Easter egg 4">4</button>
+    </div>
+  </aside>
+
+  <aside class="easter-corner-phrases" aria-label="Easter eggs de frases">
+    <div class="easter-group">
+      <span class="easter-label">Frases</span>
+      <button type="button" class="egg-btn" data-phrase="minha pequena">minha pequena</button>
+      <button type="button" class="egg-btn" data-phrase="amo o seu sorriso">amo o seu sorriso</button>
+      <button type="button" class="egg-btn" data-phrase="amo sua bunda">amo sua bunda</button>
+      <button type="button" class="egg-btn" data-phrase="Gih vc vale todos os riscos">Gih vc vale todos os riscos</button>
+    </div>
+  </aside>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Fechar">✕</button>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-media-wrap" id="modalMediaWrap"></div>
+      <a class="modal-ext-link" id="modalExtLink" href="#" target="_blank" rel="noopener noreferrer">Abrir no Google Drive</a>
+    </div>
+  </div>
+
+  <script>
+    const drivePreviewUrl = (id) => `https://drive.google.com/file/d/${id}/preview`;
+    const driveViewUrl = (id) => `https://drive.google.com/file/d/${id}/view?usp=drivesdk`;
+
+    // Slideshow de fundo (fade in / fade out)
+    const slides = Array.from(document.querySelectorAll(".bg-slide"));
+    slides.forEach((img) => {
+      const id = img.dataset.driveId;
+      img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w1600`;
+    });
+
+    let slideIndex = 0;
+    if (slides.length > 1) {
+      setInterval(() => {
+        slides[slideIndex].classList.remove("active");
+        slideIndex = (slideIndex + 1) % slides.length;
+        slides[slideIndex].classList.add("active");
+      }, 5500);
+    }
+
+    // Modal
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMediaWrap = document.getElementById("modalMediaWrap");
+    const modalExtLink = document.getElementById("modalExtLink");
+    const modalClose = document.getElementById("modalClose");
+
+    function openDriveModal(id, title) {
+      modalTitle.textContent = title || "Memória";
+      modalMediaWrap.innerHTML = `<iframe src="${drivePreviewUrl(id)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      modalExtLink.href = driveViewUrl(id);
+      modalExtLink.style.display = "inline-block";
+      backdrop.classList.add("open");
+    }
+
+    function openPhraseModal(phrase) {
+      modalTitle.textContent = "Frase secreta";
+      modalMediaWrap.innerHTML = `<div class="modal-phrase">${phrase}</div>`;
+      modalExtLink.style.display = "none";
+      backdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      backdrop.classList.remove("open");
+      modalMediaWrap.innerHTML = "";
+    }
+
+    document.querySelectorAll(".media-trigger, .egg-btn[data-drive-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openDriveModal(btn.dataset.driveId, btn.dataset.title);
+      });
+    });
+
+    document.querySelectorAll(".egg-btn[data-phrase]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openPhraseModal(btn.dataset.phrase);
+      });
+    });
+
+    modalClose.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && backdrop.classList.contains("open")) closeModal();
+    });
+  </script>
+</body>
+</html>
